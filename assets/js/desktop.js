@@ -30,7 +30,7 @@
   let lastFocus = null;
 
   /* -------------------------------------------------------
-     Som opcional (sintetizado, sem ficheiros)
+     Som opcional (sintetizado, sem ficheiros) — versão parva
      ------------------------------------------------------- */
 
   const soundToggle = $("#sound-toggle");
@@ -51,27 +51,69 @@
     if (icon) icon.className = soundOn ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
   }
 
-  function blip(freq = 480) {
-    if (!soundOn) return;
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+  function getCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
 
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "square";
-      osc.frequency.value = freq;
-      gain.gain.value = 0.035;
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start();
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.07);
-      osc.stop(audioCtx.currentTime + 0.08);
+  function tone(freq, opts) {
+    if (!soundOn) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+
+    const o = opts || {};
+    const dur = o.dur || 0.12;
+    const type = o.type || "square";
+    const when = o.when || 0;
+    const gain = o.gain || 0.03;
+    const slideTo = o.slideTo || null;
+
+    try {
+      const t0 = ctx.currentTime + when;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(40, freq), t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
     } catch (e) {
       /* sem som, sem drama */
     }
   }
+
+  function tune(notes, opts) {
+    if (!soundOn) return;
+    const o = opts || {};
+    const gap = o.gap || 0.085;
+    notes.forEach((freq, i) => {
+      tone(freq, {
+        dur: o.dur || gap * 0.95,
+        type: o.type || "square",
+        gain: o.gain || 0.025,
+        when: (o.when || 0) + i * gap
+      });
+    });
+  }
+
+  // "pop" curto, mantido para os sítios que só querem um barulhinho
+  function blip(freq) {
+    const f = freq || 480;
+    tone(f, { dur: 0.08, type: "triangle", gain: 0.028, slideTo: f * 1.6 });
+  }
+
+  const sillyOpen = () => tune([392, 523, 659], { gap: 0.06, type: "square", gain: 0.022 });
+  const sillyDock = () => tune([523, 659], { gap: 0.045, type: "triangle", gain: 0.018 });
+  const sillySad = () => tune([392, 330, 262], { gap: 0.11, type: "sawtooth", gain: 0.02 });
+  const sillyShutdown = () => tune([523, 392, 311, 233, 175], { gap: 0.13, type: "square", gain: 0.022 });
+  const sillyStartup = () => tune([262, 330, 392, 523, 659], { gap: 0.08, type: "triangle", gain: 0.022 });
 
   renderSoundState();
 
@@ -82,7 +124,7 @@
         localStorage.setItem("jf-sound", soundOn ? "on" : "off");
       } catch (e) { /* ignorar */ }
       renderSoundState();
-      if (soundOn) blip(620);
+      if (soundOn) tune([523, 659, 784, 1047], { gap: 0.075, type: "square", gain: 0.022 });
     });
   }
 
@@ -318,13 +360,13 @@
 
   $$("[data-open]").forEach((trigger) => {
     trigger.addEventListener("click", () => {
-      blip(520);
+      sillyOpen();
       openEntry(trigger.dataset.open);
     });
   });
 
   $$(".dock-item[href]").forEach((link) => {
-    link.addEventListener("click", () => blip(440));
+    link.addEventListener("click", () => sillyDock());
   });
 
   overlay.addEventListener("click", closeModal);
@@ -363,28 +405,78 @@
   });
 
   /* -------------------------------------------------------
-     Easter egg: fechar a janela
+     Easter egg: fechar a janela (30 cliques)
      ------------------------------------------------------- */
+
+  const MAX_CLICKS = 30;
+  let closeClicks = 0;
+  const closedScreen = $("#closed-desktop");
+  const reopenBtn = $("#reopen");
+  const desk = $(".desk");
 
   function say(message) {
     if (!bubble) return;
     bubble.textContent = message;
     bubble.classList.remove("hidden");
     clearTimeout(say.timer);
-    say.timer = setTimeout(() => bubble.classList.add("hidden"), 2200);
+    say.timer = setTimeout(() => bubble.classList.add("hidden"), 2400);
+  }
+
+  function closeWindow() {
+    if (!win || !desk) return;
+    win.classList.add("closing");
+    sillyShutdown();
+
+    setTimeout(() => {
+      desk.classList.add("is-closed");
+      if (closedScreen) closedScreen.classList.remove("hidden");
+      win.classList.remove("closing");
+      say("pronto. fechaste. estás contente?");
+    }, 540);
+  }
+
+  function reopenWindow() {
+    if (!desk) return;
+    desk.classList.remove("is-closed");
+    if (closedScreen) closedScreen.classList.add("hidden");
+    closeClicks = 0;
+    sillyStartup();
+    say("obrigado. não voltes a fazer isso.");
   }
 
   const tbClose = $("#tb-close");
   if (tbClose) {
     tbClose.addEventListener("click", () => {
-      blip(300);
-      win.classList.remove("shake");
-      // força reinício da animação
-      void win.offsetWidth;
-      win.classList.add("shake");
-      say("epa, não. A janela fica.");
+      closeClicks += 1;
+
+      if (closeClicks === 1) {
+        sillySad();
+        win.classList.remove("shake");
+        void win.offsetWidth; // força reinício da animação
+        win.classList.add("shake");
+        say("opa. se clicares 30 vezes ela fecha.");
+        return;
+      }
+
+      if (closeClicks === 2) { say("ainda não."); return; }
+      if (closeClicks === 3) { say("tens a certeza?"); return; }
+      if (closeClicks === 4) { say("olha que ela fecha mesmo."); return; }
+      if (closeClicks === 5) { say("isto é um aviso, não um convite."); return; }
+
+      if (closeClicks < MAX_CLICKS) {
+        if (closeClicks === MAX_CLICKS - 1) {
+          say("uma vez mais e ela vai.");
+        } else {
+          say("faltam " + (MAX_CLICKS - closeClicks) + ".");
+        }
+        return;
+      }
+
+      closeWindow();
     });
   }
+
+  if (reopenBtn) reopenBtn.addEventListener("click", reopenWindow);
 
   /* -------------------------------------------------------
      Dock activo conforme o scroll

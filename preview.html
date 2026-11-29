@@ -11,7 +11,7 @@
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Space+Mono:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="assets/css/desktop.css" />
 </head>
@@ -20,6 +20,7 @@
 
   <div class="desk">
     <nav class="dock" aria-label="Secções do site">
+      <div class="dock-title" aria-hidden="true">favoritos</div>
       <a class="dock-item" href="#destaques">
         <i class="fa-solid fa-star" aria-hidden="true"></i>
         <span>Destaques</span>
@@ -49,17 +50,31 @@
     <main class="window" id="janela">
       <div class="titlebar">
         <div class="tb-dots" aria-hidden="true">
-          <span></span><span></span>
-          <button class="tb-close" id="tb-close" type="button" aria-label="Fechar a janela">×</button>
+          <span class="dot dot-1"></span><span class="dot dot-2"></span>
+          <button class="tb-close dot dot-3" id="tb-close" type="button" aria-label="Fechar a janela (boa sorte)">×</button>
         </div>
-        <div class="tb-title">C:\João\site_pessoal.exe</div>
-        <div class="tb-status"><span class="blink">●</span> a funcionar</div>
+        <div class="tb-title">site_pessoal_final_v2_FINAL(2).html</div>
+        <div class="tb-status"><span class="blink">●</span> a funcionar (juro)</div>
+      </div>
+
+      <div class="browser-bar" aria-hidden="true">
+        <div class="browser-nav">
+          <span><i class="fa-solid fa-arrow-left"></i></span>
+          <span><i class="fa-solid fa-arrow-right"></i></span>
+          <span><i class="fa-solid fa-rotate-right"></i></span>
+          <span><i class="fa-solid fa-house"></i></span>
+        </div>
+        <div class="address">
+          <i class="fa-solid fa-earth-europe"></i>
+          <span>http://www.joaofrade.pt/~joao/</span>
+        </div>
+        <span class="address-go">ir</span>
       </div>
 
       <div class="ticker" aria-hidden="true">
         <div class="ticker-track">
-          <span>★ bem-vindo ao meu canto da internet ★ feito à mão, sem framework ★ zero cookies ★ agora com 100% mais personalidade ★ fecha a janela, se conseguires ★</span>
-          <span>★ bem-vindo ao meu canto da internet ★ feito à mão, sem framework ★ zero cookies ★ agora com 100% mais personalidade ★ fecha a janela, se conseguires ★</span>
+          <span>★ bem-vindo ao meu canto da internet ★ feito à mão, sem framework ★ zero cookies ★ agora com 100% mais personalidade ★ fecha a janela, se conseguires (precisas de 30 cliques) ★</span>
+          <span>★ bem-vindo ao meu canto da internet ★ feito à mão, sem framework ★ zero cookies ★ agora com 100% mais personalidade ★ fecha a janela, se conseguires (precisas de 30 cliques) ★</span>
         </div>
       </div>
 
@@ -68,7 +83,7 @@
           <div class="hero-text">
             <p class="eyebrow">Bouas! Bem-vindo ao meu canto da internet.</p>
             <h1 id="hero-title">Faço jogos, ensino miúdos a fazê-los e traduzo jogos para português desde 2009.</h1>
-            <p class="lead">Não por um plano de carreira. Porque me dá na cabeça. Este site é onde guardo o que faço, o que estou a fazer e algumas coisas que só fazem sentido se souberes a história.</p>
+            <p class="lead">Não por um plano de carreira. <span class="marker">Porque me dá na cabeça.</span> Este site é onde guardo o que faço, o que estou a fazer e algumas coisas que só fazem sentido se souberes a história.</p>
             <ul class="chips" aria-label="O que sou">
               <li>Game dev</li>
               <li>Formador</li>
@@ -79,10 +94,15 @@
               <a class="btn btn-primary" href="#destaques">Ver os destaques <span aria-hidden="true">↓</span></a>
               <a class="btn btn-ghost" href="mailto:joaofradept@gmail.com">Falar comigo</a>
             </div>
-            <p class="now-line"><span class="now-dot" aria-hidden="true"></span> Agora: <strong>Anamara 3D</strong> e aulas no <strong>TUMO</strong>.</p>
+            <p class="hand hand-hero" aria-hidden="true">psst: está tudo aqui em baixo →</p>
           </div>
 
           <figure class="polaroid">
+            <span class="tape" aria-hidden="true"></span>
+            <div class="blob" aria-hidden="true">
+              <span class="eye"></span><span class="eye"></span>
+              <span class="smile"></span>
+            </div>
             <img src="assets/images/JoaoFrade_foto.jpg" alt="Retrato de João Frade" />
             <figcaption>Eu. Provavelmente a explicar porque é que o bug não é um bug.</figcaption>
           </figure>
@@ -92,20 +112,21 @@
           <div class="section-head">
             <span class="section-index" aria-hidden="true">01</span>
             <h2 id="destaques-title">Em destaque</h2>
-            <p class="section-note">Quatro coisas que dizem mais sobre mim do que um CV.</p>
+            <p class="section-note">Quatro coisas que dizem mais sobre mim do que um CV. <span class="hand">estes primeiro</span></p>
           </div>
 
           <div class="featured">
             <button class="fcard f-1" data-open="anamara-3d" type="button">
+              <span class="sticker sticker-community" aria-hidden="true">comunidade</span>
               <span class="fcard-media"><img src="assets/images/anamara.webp" alt="" loading="lazy" /></span>
               <span class="fcard-body">
-                <span class="kicker">Projecto pessoal · em desenvolvimento</span>
+                <span class="kicker">Projecto pessoal · desde 2020</span>
                 <span class="fcard-title">Anamara 3D</span>
-                <span class="fcard-pitch">Terror psicológico em primeira pessoa. Faço tudo: modelo, texturizo, programo, escrevo e ainda giro o Discord.</span>
+                <span class="fcard-pitch">Terror psicológico em primeira pessoa. Faço o jogo do zero — modelo, texturizo, programo — e faço parte de uma comunidade que não pára: Discord, wiki e projectos paralelos.</span>
                 <span class="fcard-facts">
                   <span class="fact"><span class="fact-k">desde</span><span class="fact-v">2020</span></span>
                   <span class="fact"><span class="fact-k">motor</span><span class="fact-v">Unity + Blender</span></span>
-                  <span class="fact"><span class="fact-k">equipa</span><span class="fact-v">eu, sozinho</span></span>
+                  <span class="fact"><span class="fact-k">equipa</span><span class="fact-v">eu + comunidade</span></span>
                 </span>
                 <span class="fcard-more">ver o projecto <span aria-hidden="true">→</span></span>
               </span>
@@ -125,15 +146,16 @@
               <button class="fcard f-3" data-open="tumo" type="button">
                 <span class="fcard-media"><img src="assets/images/tumo.webp" alt="" loading="lazy" /></span>
                 <span class="fcard-body">
-                  <span class="kicker">Trabalho actual · desde 2024</span>
+                  <span class="kicker">Trabalho principal · 3.º ano</span>
                   <span class="fcard-title">TUMO Lisboa</span>
-                  <span class="fcard-pitch">Ensino game development a miúdos dos 12 aos 18. Também desenhei e dirigi o primeiro game jam do TUMO Lisboa.</span>
+                  <span class="fcard-pitch">Ensino game development a miúdos dos 12 aos 18. Não é a única coisa que faço, mas é a que faço com mais gente.</span>
                   <span class="fcard-more">ver o projecto <span aria-hidden="true">→</span></span>
                 </span>
               </button>
             </div>
 
             <button class="fcard f-4" data-open="100nome" type="button">
+              <span class="sticker sticker-years" aria-hidden="true">17 anos</span>
               <span class="fcard-media"><img src="assets/images/100nome.webp" alt="" loading="lazy" /></span>
               <span class="fcard-body">
                 <span class="kicker">Projecto pessoal · desde 2009</span>
@@ -149,7 +171,7 @@
           <div class="section-head">
             <span class="section-index" aria-hidden="true">02</span>
             <h2 id="mais-title">Também fiz</h2>
-            <p class="section-note">Aqui mostra-se a amplitude: hardware, museus, acessibilidade, investigação.</p>
+            <p class="section-note">Aqui mostra-se a amplitude: hardware, museus, acessibilidade, investigação. <span class="hand">não coube tudo</span></p>
           </div>
 
           <div class="mini-grid">
@@ -207,7 +229,7 @@
           <div class="section-head">
             <span class="section-index" aria-hidden="true">03</span>
             <h2 id="gaveta-title">A gaveta</h2>
-            <p class="section-note">Projectos de faculdade, primeiros jogos e experiências. Estão aqui porque fazem parte da história — não porque são o meu melhor trabalho.</p>
+            <p class="section-note">Projectos de faculdade, primeiros jogos e experiências. Estão aqui porque fazem parte da história — não porque são o meu melhor trabalho. <span class="hand">não julgues</span></p>
           </div>
 
           <div class="rows">
@@ -254,20 +276,23 @@
           <div class="section-head">
             <span class="section-index" aria-hidden="true">04</span>
             <h2 id="sobre-title">Sobre mim</h2>
+            <p class="section-note">É basicamente isto. <span class="hand">sem grandes segredos</span></p>
           </div>
 
           <div class="about">
             <div class="about-text">
               <p>Sou o João. Comecei a mexer em computadores pequeno — Windows XP, depois 7, hoje Linux — e nunca perdi o gosto de mandar no meu próprio PC. Gosto de cores, de vida e de coisas que se exploram. O contrário de um site flat.</p>
               <p>A minha área de estudo é game development, mas o que faço é mais largo do que isso: programo, modelo, texturizo, escrevo, ensino, traduzo e faço sites. Aprendo o que a coisa precisa até a coisa existir. Generalista por escolha, não por dispersão.</p>
+              <p>O TUMO é o meu trabalho principal — vou no terceiro ano —, mas não é o único: tenho também um part-time e vou apanhando o que aparece.</p>
               <p>O fio que atravessa quase tudo é a acessibilidade: jogos para alunos surdos, para pessoas autistas, para deficiência motora. Não é um nicho que apanhei por acaso — é o que me faz continuar.</p>
               <p>Fora do trabalho: jogos Flash antigos, Trackmania, coisas esquisitas da internet de 2000, e projectos que começam com “e se eu fizesse…”.</p>
             </div>
 
             <aside class="note-card" aria-label="Coisas que me fizeram">
+              <span class="tape tape-small" aria-hidden="true"></span>
               <h3>Fui feito disto</h3>
               <p>Windows XP, MSN, sites em Flash com som, CD-ROMs de jogos duvidosos, Trackmania United Forever, Garfield Scary Scavenger Hunt, Neighbours from Hell, 102 Dálmatas.</p>
-              <p>Hoje: Linux, Anamara 3D, e continuo a achar que a internet era mais divertida.</p>
+              <p>Hoje: Linux, Anamara 3D (e a comunidade que se formou à volta dele), e continuo a achar que a internet era mais divertida.</p>
             </aside>
           </div>
         </section>
@@ -276,7 +301,7 @@
           <div class="section-head">
             <span class="section-index" aria-hidden="true">05</span>
             <h2 id="contacto-title">Contacto</h2>
-            <p class="section-note">Se te identificares com isto, melhor ainda. É assim que quero encontrar trabalho.</p>
+            <p class="section-note">Se te identificares com isto, melhor ainda. É assim que quero encontrar trabalho. <span class="hand">respondo mesmo, juro</span></p>
           </div>
 
           <div class="contact-card">
@@ -297,6 +322,14 @@
         </footer>
       </div>
     </main>
+
+    <div class="closed-desktop hidden" id="closed-desktop">
+      <p class="closed-kicker">janela fechada · 30/30</p>
+      <h2>pronto. fechaste.</h2>
+      <p class="closed-text">estás contente? agora tenho de voltar a abrir isto à mão.</p>
+      <button class="btn btn-primary" id="reopen" type="button">abrir outra vez</button>
+      <p class="hand closed-hand" aria-hidden="true">não digas a ninguém</p>
+    </div>
   </div>
 
   <div class="bubble hidden" id="bubble" role="status" aria-live="polite"></div>
