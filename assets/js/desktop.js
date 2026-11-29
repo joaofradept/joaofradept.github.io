@@ -1,7 +1,6 @@
 /* =========================================================
-   João Frade — preview "o meu PC antigo"
-   Interacções: modal, galeria, som opcional, easter egg.
-   Depende de gameData.js, projectData.js e tagDefinitions.js.
+   João Frade — preview "o meu canto da internet"
+   Interacções: modal, galeria, som cartoon, easter egg.
    ========================================================= */
 
 (function () {
@@ -26,14 +25,17 @@
   const lightboxImg = $("#lightbox-img");
   const bubble = $("#bubble");
   const win = $("#janela");
+  const desk = $(".desk");
+  const soundToggle = $("#sound-toggle");
+  const closedScreen = $("#closed-desktop");
+  const reopenBtn = $("#reopen");
 
   let lastFocus = null;
 
   /* -------------------------------------------------------
-     Som opcional (sintetizado, sem ficheiros) — versão parva
+     Som opcional (sintetizado, sem ficheiros) — versão cartoon
      ------------------------------------------------------- */
 
-  const soundToggle = $("#sound-toggle");
   let audioCtx = null;
   let soundOn = false;
 
@@ -103,17 +105,54 @@
     });
   }
 
-  // "pop" curto, mantido para os sítios que só querem um barulhinho
   function blip(freq) {
     const f = freq || 480;
     tone(f, { dur: 0.08, type: "triangle", gain: 0.028, slideTo: f * 1.6 });
   }
 
+  // cartoon sounds
   const sillyOpen = () => tune([392, 523, 659], { gap: 0.06, type: "square", gain: 0.022 });
   const sillyDock = () => tune([523, 659], { gap: 0.045, type: "triangle", gain: 0.018 });
   const sillySad = () => tune([392, 330, 262], { gap: 0.11, type: "sawtooth", gain: 0.02 });
   const sillyShutdown = () => tune([523, 392, 311, 233, 175], { gap: 0.13, type: "square", gain: 0.022 });
   const sillyStartup = () => tune([262, 330, 392, 523, 659], { gap: 0.08, type: "triangle", gain: 0.022 });
+
+  // boing cartoon
+  function boing() {
+    if (!soundOn) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(720, t0);
+      osc.frequency.exponentialRampToValueAtTime(170, t0 + 0.3);
+
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 30;
+      lfoGain.gain.value = 55;
+      lfo.connect(lfoGain).connect(osc.frequency);
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.32);
+      lfo.start(t0);
+      lfo.stop(t0 + 0.32);
+    } catch (e) { /* sem som, sem drama */ }
+  }
+
+  function boingFx(node) {
+    if (!node) return;
+    node.classList.remove("boing");
+    void node.offsetWidth;
+    node.classList.add("boing");
+  }
 
   renderSoundState();
 
@@ -241,7 +280,7 @@
         a.href = item.link.url;
         if (item.link.target) a.target = item.link.target;
         if (item.link.target === "_blank") a.rel = "noopener";
-        a.addEventListener("click", () => blip(560));
+        a.addEventListener("click", () => boing());
         li.appendChild(a);
       }
       list.appendChild(li);
@@ -266,7 +305,7 @@
       a.rel = "noopener";
       a.innerHTML = '<i class="' + meta.icon + '" aria-hidden="true"></i>';
       a.appendChild(document.createTextNode(meta.label));
-      a.addEventListener("click", () => blip(560));
+      a.addEventListener("click", () => boing());
       wrap.appendChild(a);
     });
     return wrap.childElementCount ? wrap : null;
@@ -360,7 +399,8 @@
 
   $$("[data-open]").forEach((trigger) => {
     trigger.addEventListener("click", () => {
-      sillyOpen();
+      boing();
+      boingFx(trigger);
       openEntry(trigger.dataset.open);
     });
   });
@@ -383,7 +423,6 @@
     if (!modal.classList.contains("hidden")) closeModal();
   });
 
-  // foco preso dentro do modal
   modal.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;
     const focusable = $$(
@@ -410,9 +449,6 @@
 
   const MAX_CLICKS = 30;
   let closeClicks = 0;
-  const closedScreen = $("#closed-desktop");
-  const reopenBtn = $("#reopen");
-  const desk = $(".desk");
 
   function say(message) {
     if (!bubble) return;
@@ -431,7 +467,7 @@
       desk.classList.add("is-closed");
       if (closedScreen) closedScreen.classList.remove("hidden");
       win.classList.remove("closing");
-      say("pronto. fechaste. estás contente?");
+      say("pronto. fechaste.");
     }, 540);
   }
 
@@ -452,7 +488,7 @@
       if (closeClicks === 1) {
         sillySad();
         win.classList.remove("shake");
-        void win.offsetWidth; // força reinício da animação
+        void win.offsetWidth;
         win.classList.add("shake");
         say("opa. se clicares 30 vezes ela fecha.");
         return;
